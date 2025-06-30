@@ -506,6 +506,27 @@ ifeq ($(TCPDUMP_ENABLE),yes)
   include make/tcpdump.make
 endif
 
+# Supermicro
+ifeq ($(SWPS_ENABLE),yes)
+  include make/swps.make
+endif
+ifeq ($(BIOS_FLASH_TOOL),yes)
+  include make/biosflashtool.make
+endif
+ifeq ($(PLATFORM_DRIVER_ENABLE),yes)
+  include make/platformdriver.make
+endif
+ifeq ($(CPLD_ENABLE),yes)
+  include make/cpld.make
+endif
+ifeq ($(BCM_ENABLE),yes)
+  include make/yaml.make
+  include make/bcm-download.make
+  include make/bcm.make
+endif
+# Supermicro
+
+
 include make/images.make
 include make/demo.make
 

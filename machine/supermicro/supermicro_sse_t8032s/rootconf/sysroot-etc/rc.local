@@ -1,0 +1,33 @@
+if [ ! -d "/lib/modules/$(uname -r)" ]; then
+        ln -s /lib/modules/generic /lib/modules/$(uname -r)
+	rm -rf /dev/rtc0 && mknod /dev/rtc0 c `cat /proc/devices | grep rtc |cut -d " " -f 1` 0
+fi
+dd if=/dev/null of=/lib/modules/generic/modules.order 2>/dev/null
+dd if=/dev/null of=/lib/modules/generic/modules.builtin 2>/dev/null
+depmod -a
+
+# OEM Drivers
+[ -e /lib/modules/generic/misc/inv_pca9641.ko ] && modprobe inv_pca9641
+[ -e /lib/modules/generic/misc/inv_cpld.ko ] && modprobe inv_cpld
+[ -e /lib/modules/generic/misc/inv_ucd90160.ko ] && modprobe inv_ucd90160
+[ -e /lib/modules/generic/misc/inv_psu.ko ] && modprobe inv_psu
+[ -e /lib/modules/generic/misc/inv_platform.ko ] && modprobe inv_platform
+[ -e /lib/modules/generic/misc/inv_fpga.ko ] && modprobe inv_fpga
+
+# Broadcom Drivers
+[ -e /lib/modules/generic/misc/linux_ngbde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngbde.ko dmasize=64M
+[ -e /lib/modules/generic/misc/linux-kernel-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-kernel-bde.ko dmasize=64M
+[ -e /lib/modules/generic/misc/linux-user-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-user-bde.ko
+[ -e /lib/modules/generic/misc/linux_ngknet.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngket.ko
+
+[ ! -e /dev/linux-kernel-bde ] && mknod -m 0664 /dev/linux-kernel-bde c 127 0
+[ ! -e /dev/linux-user-bde ]   && mknod -m 0644 /dev/linux-user-bde c 126 0
+
+# Disable BMC watchdog
+[ -e /dev/ipmi0 ] && ipmitool mc watchdog off
+
+exit 0

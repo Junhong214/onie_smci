@@ -1,0 +1,12 @@
+#bcm-x86_64-makefile.patch
+bcm-x86_64-src.patch
+
+# For broadcom_releases Makefile
+bcm-makefile.patch
+bcm-make.local.patch
+
+# For LED
+bcm-custom_led.patch
+bcm-ledproc.patch
+
+hide_linkscan_off_errormsg.patch

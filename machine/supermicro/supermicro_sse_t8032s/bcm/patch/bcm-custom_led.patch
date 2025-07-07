@@ -1,0 +1,233 @@
+diff --git a/tools/led/cmicx/custom_led.c b/tools/led/cmicx/custom_led.c
+index a8e674f8..e41c5038 100644
+--- a/tools/led/cmicx/custom_led.c
++++ b/tools/led/cmicx/custom_led.c
+@@ -96,6 +96,7 @@
+ 
+ #include <shared/cmicfw/cmicx_led_public.h>
+ 
++#if 0
+ /*****************************************
+  *  Customer defintion.
+  *****************************************/
+@@ -213,3 +214,220 @@ customer_led_handler(soc_led_custom_handler_ctrl_t *ctrl, uint32 cnt)
+ 
+     return;
+ }
++#else
++/*****************************************
++ *  Customer defintion.
++ *****************************************/
++/*! Customer defined software flag. */
++#define LED_SW_LINK_UP   0x1
++
++/*! Macro to calculate LED RAM address. */
++#define LED_HW_RAM_ADDR(base, port) (base + ((port - 1) * sizeof(uint32)))
++
++/*! Macro to read LED RAM. */
++#define LED_HW_RAM_READ16(base, port) *((uint16 *) LED_HW_RAM_ADDR(base, port))
++
++/*! Macro to write LED RAM. */
++#define LED_HW_RAM_WRITE16(base, port, val) *((uint16 *) LED_HW_RAM_ADDR(base, port)) = (val)
++
++#define LED_TYPE_MASK         0xe
++#define LED_SPEED_MASK        0x10
++
++#define LED_TYPE_8LANE        (1)
++#define LED_TYPE_4LANE        (2)
++#define LED_TYPE_2LANE        (3)
++#define LED_TYPE_1LANE        (4)
++
++/* LED OUTPUT TO DATA RAM DEFINE */
++#define OUTPUT_LED_RAM_ACT    (1 << 0)
++#define OUTPUT_LED_RAM_GREEN  (1 << 1)
++#define OUTPUT_LED_RAM_RED    (1 << 2)
++#define OUTPUT_LED_RAM_AMBER  (OUTPUT_LED_RAM_GREEN | OUTPUT_LED_RAM_RED)
++
++//for 56780
++static int led_map_banyan[] = {
++        2,  3,  4,  5, 6, 7, 10, 11,
++       13, 17, 18, 19, 0, 1,  8,  9,
++       14, 12, 16, 15,
++};
++
++void customer_led_handler(soc_led_custom_handler_ctrl_t *ctrl, uint32 cnt)
++{
++    uint16 accu_val = 0, pattern = 0;
++    uint8 idx, i, j;
++	uint16 port, core, tmp, nr_lane, phyport;
++
++    // Pilot bit 15 ones for LED1  111 111 111 111 111
++    for(port = 1 ; port < 6 ; port++) {
++        pattern = 0x7;
++        LED_HW_RAM_WRITE16(ctrl->pat_ram_base, port, pattern);
++    }
++    // Pilot Bit 15 ones for LED0, 111 111 111 111 111
++    for(port = 54 ; port < 59 ; port++) {
++        pattern = 0x7;
++        LED_HW_RAM_WRITE16(ctrl->pat_ram_base, port, pattern);
++    }
++
++    for(tmp = 0; tmp < 12; tmp++) {
++        core = led_map_banyan[tmp];
++        phyport = core * 8 + 1;
++        nr_lane = (ctrl->led_control_data[phyport - 1] & LED_TYPE_MASK) >> 1;
++
++		switch (nr_lane) {
++            case LED_TYPE_1LANE:
++                for (i = 0; i < 2; i++) {
++                    pattern = 0x0; /* Default Off - b'0000 */
++                    for (j = 0; j < 4; j++) {
++                        if (j == 2) pattern = 0x0;
++
++                        /* Read value from led_ram bank0 */
++                        accu_val = LED_HW_RAM_READ16(ctrl->accu_ram_base, phyport + i * 4 + j);
++                        if (ctrl->led_control_data[(phyport + i * 4 + j)- 1] & LED_SW_LINK_UP) {
++                            if (ctrl->led_control_data[(phyport + i * 4 + j) - 1] & LED_SPEED_MASK) {
++                                pattern |= OUTPUT_LED_RAM_AMBER;
++                            } else {
++                                pattern |= OUTPUT_LED_RAM_GREEN;
++                            }
++                        }
++                        if ((ctrl->led_control_data[(phyport + i * 4 + j) - 1] & LED_SW_LINK_UP) &&
++                            ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                            pattern |= OUTPUT_LED_RAM_ACT;
++                        }
++
++                        if ((((ctrl->led_control_data[(phyport + i * 4 + j) - 1] & LED_SW_LINK_UP)) == 0) &&
++                            ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                            pattern = OUTPUT_LED_RAM_RED;
++                        }
++
++                        /* Write value to led_ram bank1 */
++                        if (j < 2) {
++                            LED_HW_RAM_WRITE16(ctrl->pat_ram_base, (tmp * 4 + 2 * i + 6), pattern);
++                        } else {
++                            LED_HW_RAM_WRITE16(ctrl->pat_ram_base, (tmp * 4 + 2 * i + 1 + 6), pattern);
++                        }
++                    }
++                }
++                break;
++            case LED_TYPE_2LANE:
++                pattern = 0x0; /* Default Off - b'0000 */
++                for (i = 0; i < 4; i++) {
++                    /* Read value from led_ram bank0 */
++                    accu_val = LED_HW_RAM_READ16(ctrl->accu_ram_base, phyport + i * 2);
++
++                    if (ctrl->led_control_data[(phyport + i * 2) - 1] & LED_SW_LINK_UP) {
++                        if (ctrl->led_control_data[(phyport + i * 2) - 1] & LED_SPEED_MASK) {
++                            pattern |= OUTPUT_LED_RAM_AMBER;
++                        } else {
++                            pattern |= OUTPUT_LED_RAM_GREEN;
++                        }
++                    }
++
++                    if ((ctrl->led_control_data[(phyport + i * 2) - 1] & LED_SW_LINK_UP) &&
++                        ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                        pattern |= OUTPUT_LED_RAM_ACT;
++                    }
++
++                    if (((ctrl->led_control_data[(phyport + i * 2) - 1] & LED_SW_LINK_UP) == 0) &&
++                        ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                        pattern = OUTPUT_LED_RAM_RED;
++                    }
++                    /* Write value to led_ram bank1 */
++                    LED_HW_RAM_WRITE16(ctrl->pat_ram_base, (tmp * 4 + i + 6), pattern);
++                }
++                break;
++            case LED_TYPE_4LANE:
++                for (i = 0; i < 2; i++) {
++                    pattern = 0x0; /* Default Off - b'0000 */
++                    for (j = 0; j < 2; j++) {
++                        /* Read value from led_ram bank0 */
++                        accu_val = LED_HW_RAM_READ16(ctrl->accu_ram_base, phyport + i * 4);
++                        if (ctrl->led_control_data[(phyport + i * 4) - 1] & LED_SW_LINK_UP) {
++                            if (ctrl->led_control_data[(phyport + i * 4) - 1] & LED_SPEED_MASK) {
++                                pattern |= OUTPUT_LED_RAM_AMBER;
++                            } else {
++                                pattern |= OUTPUT_LED_RAM_GREEN;
++                            }
++                        }
++
++                        if ((ctrl->led_control_data[(phyport + i * 4) - 1] & LED_SW_LINK_UP) &&
++                            ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                            pattern |= OUTPUT_LED_RAM_ACT;
++                        }
++                        if (((ctrl->led_control_data[(phyport + i * 4) - 1] & LED_SW_LINK_UP) == 0) &&
++                            ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                            pattern = OUTPUT_LED_RAM_RED;
++                        }
++                        /* Write value to led_ram bank1 */
++                        LED_HW_RAM_WRITE16(ctrl->pat_ram_base, (tmp * 4 + i * 2 + j + 6), pattern);
++                    }
++                }
++                break;
++            default:
++                break;
++        }
++    }
++
++    for(tmp = 12; tmp < 20; tmp++) {
++        core = led_map_banyan[tmp];
++        phyport = core * 8 + 1;
++        nr_lane = (ctrl->led_control_data[phyport - 1] & LED_TYPE_MASK) >> 1;
++
++		switch (nr_lane) {
++            case LED_TYPE_8LANE:
++                pattern = 0x0; /* Default Off - b'000 */
++                /* Read value from led_ram bank0 */
++                accu_val = LED_HW_RAM_READ16(ctrl->accu_ram_base, phyport);
++
++                if (ctrl->led_control_data[phyport - 1] & LED_SW_LINK_UP) {
++                    if (ctrl->led_control_data[phyport - 1] & LED_SPEED_MASK) {
++                        pattern |= OUTPUT_LED_RAM_AMBER;
++                    } else {
++                        pattern |= OUTPUT_LED_RAM_GREEN;
++                    }
++                }
++
++                if ((ctrl->led_control_data[phyport - 1] & LED_SW_LINK_UP) &&
++                    ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                    pattern |= OUTPUT_LED_RAM_ACT;
++                }
++
++                if (((ctrl->led_control_data[phyport - 1] & LED_SW_LINK_UP) == 0) &&
++                    ((accu_val & LED_HW_RX) || (accu_val & LED_HW_TX))) {
++                        pattern = OUTPUT_LED_RAM_RED;
++                }
++                /* Write value to led_ram bank0 */
++                LED_HW_RAM_WRITE16(ctrl->pat_ram_base, ((tmp-12) * 2 + 59), pattern);
++                LED_HW_RAM_WRITE16(ctrl->pat_ram_base, ((tmp-12) * 2 + 59 + 1), pattern);
++                break;
++            default:
++                break;
++        }
++    }
++
++    /* Configure LED HW interfaces based on board configuration */
++    for (idx = 0; idx < LED_HW_INTF_MAX_NUM; idx++) {
++        soc_led_intf_ctrl_t *lic = &ctrl->intf_ctrl[idx];
++        switch (idx) {
++            case 0:
++                /* Send the pattern over LED interface 0 for ports 0 - 63 */
++                lic->valid = 4;
++                lic->start_row = 58;
++                lic->end_row = 73;
++                lic->pat_width = 3;
++                break;
++            case 1:
++                /* Send the pattern over LED interface 1 for ports 64 - 127 */
++                lic->valid = 1;
++                lic->start_row = 5;
++                lic->end_row = 52;
++                lic->pat_width = 3;
++                break;
++            default:
++                /* Invalidate rest of the interfaces */
++                lic->valid = 0;
++                break;
++        }
++    }
++    return;
++}
++#endif

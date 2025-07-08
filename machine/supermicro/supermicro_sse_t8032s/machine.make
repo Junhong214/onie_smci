@@ -45,6 +45,8 @@ SWPS_ENABLE = no
 BIOS_FLASH_TOOL = no  #need glibc
 # CPLD flash tool
 CPLD_ENABLE = no
+# Sonic PDDF
+PDDF_ENABLE = yes
 
 # IPMITOOL
 IPMITOOL_ENABLE = yes

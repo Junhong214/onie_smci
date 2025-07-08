@@ -142,6 +142,9 @@ endif
 ifeq ($(BCM_ENABLE),yes)
   PACKAGES_INSTALL_STAMPS += $(BCM_INSTALL_STAMP)
 endif
+ifeq ($(PDDF_ENABLE),yes)
+  PACKAGES_INSTALL_STAMPS += $(PDDF_INSTALL_STAMP)
+endif
 # Supermicro
 
 

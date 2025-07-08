@@ -524,6 +524,9 @@ ifeq ($(BCM_ENABLE),yes)
   include make/bcm-download.make
   include make/bcm.make
 endif
+ifeq ($(PDDF_ENABLE),yes)
+  include make/pddf.make
+endif
 # Supermicro
 
 

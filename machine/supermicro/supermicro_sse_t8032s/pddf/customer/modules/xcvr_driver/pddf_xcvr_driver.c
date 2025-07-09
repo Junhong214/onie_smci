@@ -29,8 +29,15 @@
 #include <linux/delay.h>
 #include <linux/dmi.h>
 #include <linux/kobject.h>
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_client_defs.h"
+#include "pddf_xcvr_defs.h"
+#else
 #include "../../../../../pddf/i2c/modules/include/pddf_client_defs.h"
 #include "../../../../../pddf/i2c/modules/include/pddf_xcvr_defs.h"
+#endif
+
 #include "pddf_xcvr_api.h"
 
 

@@ -29,7 +29,12 @@
 #include <linux/jiffies.h>
 #include <linux/errno.h>
 #include <linux/i2c.h>
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_i2c_algo.h"
+#else
 #include "../../../../pddf/i2c/modules/include/pddf_i2c_algo.h"
+#endif
 
 #define DEBUG 0
 

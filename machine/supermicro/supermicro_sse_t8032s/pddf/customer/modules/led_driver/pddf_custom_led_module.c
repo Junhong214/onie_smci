@@ -24,7 +24,13 @@
 #include <linux/init.h>
 #include <linux/hwmon-sysfs.h>
 #include "pddf_custom_led_defs.h"
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_client_defs.h"
+#else
 #include "../../../../../pddf/i2c/modules/include/pddf_client_defs.h"
+#endif
+
 #include <linux/err.h>
 #include <linux/mutex.h>
 #include <linux/slab.h>

@@ -29,7 +29,13 @@
 #include <linux/delay.h>
 #include <linux/dmi.h>
 #include <linux/kobject.h>
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_psu_defs.h"
+#else
 #include "../../../../../pddf/i2c/modules/include/pddf_psu_defs.h"
+#endif
+
 #include "pddf_psu_driver.h"
 
 

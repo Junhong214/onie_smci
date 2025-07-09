@@ -13,7 +13,12 @@
 #include <linux/platform_device.h>
 #include <linux/spinlock.h>
 #include <linux/acpi.h>
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_i2c_algo.h"
+#else
 #include "../../../../pddf/i2c/modules/include/pddf_i2c_algo.h"
+#endif
 
 #define XILINX_FPGA_VERSION            0x0000
 #define XILINX_FPGA_SCRATCH            0x0004

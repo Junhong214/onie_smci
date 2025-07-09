@@ -57,7 +57,7 @@ pddf_custom_xcvr_driver_module-objs := \
     customer/modules/xcvr_driver/pddf_xcvr_api.o \
     customer/modules/xcvr_driver/pddf_xcvr_driver.o
 
-ccflags-y += -I$(M)/i2c/modules/include
+ccflags-y += -I$(M)/i2c/modules/include -DPDDF_ONIE_BUILD
 
 
 #build modules

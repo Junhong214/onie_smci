@@ -29,11 +29,18 @@
 #include <linux/delay.h>
 #include <linux/dmi.h>
 #include <linux/kobject.h>
+
+#ifdef PDDF_ONIE_BUILD
+#include "pddf_client_defs.h"
+#include "pddf_psu_defs.h"
+#include "pddf_psu_driver.h"
+#include "pddf_psu_api.h"
+#else
 #include "../../../../../pddf/i2c/modules/include/pddf_client_defs.h"
 #include "../../../../../pddf/i2c/modules/include/pddf_psu_defs.h"
 #include "../../../../../pddf/i2c/modules/include/pddf_psu_driver.h"
 #include "../../../../../pddf/i2c/modules/include/pddf_psu_api.h"
-
+#endif
 
 static unsigned short normal_i2c[] = { I2C_CLIENT_END };
 

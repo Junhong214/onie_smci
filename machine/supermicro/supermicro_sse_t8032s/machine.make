@@ -23,9 +23,7 @@ VENDOR_ID = 5593
 # This platform requires the PXE_EFI64 installer
 PXE_EFI64_ENABLE = yes
 
-# Skip the i2ctools and the onie-syseeprom command for this platform
-I2CTOOLS_ENABLE = no
-I2CTOOLS_SYSEEPROM = yes
+I2CTOOLS_ENABLE = yes
 
 # Set the desired kernel version.
 LINUX_VERSION		= 6.1

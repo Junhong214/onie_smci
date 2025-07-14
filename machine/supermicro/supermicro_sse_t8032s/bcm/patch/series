@@ -7,6 +7,6 @@ bcm-make.local.patch
 
 # For LED
 bcm-custom_led.patch
-bcm-ledproc.patch
+#bcm-ledproc.patch
 
 hide_linkscan_off_errormsg.patch

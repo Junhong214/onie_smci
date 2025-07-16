@@ -15,17 +15,21 @@ depmod -a
 #[ -e /lib/modules/generic/misc/inv_fpga.ko ] && modprobe inv_fpga
 
 # Broadcom Drivers
-#[ -e /lib/modules/generic/misc/linux_ngbde.ko ] \
-#	&& insmod /lib/modules/generic/misc/linux_ngbde.ko dma_size=64
-#[ -e /lib/modules/generic/misc/linux-kernel-bde.ko ] \
-#	&& insmod /lib/modules/generic/misc/linux-kernel-bde.ko dmasize=64
-#[ -e /lib/modules/generic/misc/linux-user-bde.ko ] \
-#	&& insmod /lib/modules/generic/misc/linux-user-bde.ko
-#[ -e /lib/modules/generic/misc/linux_ngknet.ko ] \
-#	&& insmod /lib/modules/generic/misc/linux_ngket.ko
+[ -e /lib/modules/generic/misc/linux_ngbde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngbde.ko
+[ -e /lib/modules/generic/misc/linux-kernel-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-kernel-bde.ko dmasize=32M
+[ -e /lib/modules/generic/misc/linux-user-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-user-bde.ko
+[ -e /lib/modules/generic/misc/linux_ngknet.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngknet.ko
 
-#[ ! -e /dev/linux-kernel-bde ] && mknod -m 0664 /dev/linux-kernel-bde c 127 0
-#[ ! -e /dev/linux-user-bde ]   && mknod -m 0644 /dev/linux-user-bde c 126 0
+[ ! -e /dev/linux-kernel-bde ] && mknod -m 0664 /dev/linux-kernel-bde c 127 0
+[ ! -e /dev/linux-user-bde ]   && mknod -m 0644 /dev/linux-user-bde c 126 0
+
+# For BCM HA used
+mkdir -p /dev/shm
+mount -t tmpfs -o size=1216M,mode=1777,nosuid,nodev tmpfs /dev/shm
 
 # Disable BMC watchdog
 #[ -e /dev/ipmi0 ] && ipmitool mc watchdog off

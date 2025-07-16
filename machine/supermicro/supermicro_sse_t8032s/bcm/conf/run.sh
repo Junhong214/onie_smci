@@ -5,7 +5,7 @@
 run_32X400G()
 {
 echo -e "\nStarting with 32X400G(8 lanes)......\n\n"
-cp cel_ds4101-th4G.yml config.yml
+cp smci_32x400-th4.yml config.yml
 [ $(ps aux | grep bcm.user | wc -l) -lt 2 ] && ./bcm.user -y config.yml
 }
 

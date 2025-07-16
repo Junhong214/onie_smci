@@ -18,7 +18,7 @@ BCM_STAMP		+= $(BCM_SOURCE_STAMP) \
 			  $(BCM_PATCH_STAMP) \
 			  $(BCM_BUILD_STAMP) \
 			  $(BCM_INSTALL_STAMP)
-BCM_PROGRAMS = bcm.user linux-kernel-bde.ko linux-user-bde.ko
+BCM_PROGRAMS = bcm.user linux-kernel-bde.ko linux-user-bde.ko linux_ngbde.ko linux_ngknet.ko linux-bcm-knet.ko
 PHONY += bcm bcm-source bcm-patch \
 	bcm-build bcm-install bcm-clean
 MACHINE_BCM_PATCHDIR = $(shell \

@@ -301,6 +301,13 @@ if [ "$UEFI_ENABLE" = "yes" ] ; then
         --output=$RECOVERY_GRUBX86_IMG \
         $GRUB_MODULES
 
+    # ===== SuperMicro  ====
+    # Copy UEFI tools to folder /EFI
+    [ "$(ls -l  cp $RECOVERY_DIR/sysroot/bin/*.efi 2>/dev/null)" != "" ] && cp $RECOVERY_DIR/sysroot/bin/*.efi $RECOVERY_EFI_DIR/ -rf
+    # Copy BCM config to folder /EFI
+    [ -d $RECOVERY_DIR/sysroot/bcm-onie ] && cp -rf $RECOVERY_DIR/sysroot/bcm-onie $RECOVERY_EFI_DIR && rm -rf $RECOVERY_EFI_DIR/bcm-onie/bcm.user
+    # ===== SuperMicro =====
+
     # For UEFI, the GRUB loader image is embedded inside a UEFI ESP
     # (fat16) disk partition image.  Create that here and copy the
     # UEFI loader image(s) into it.
@@ -317,7 +324,7 @@ if [ "$UEFI_ENABLE" = "yes" ] ; then
 
     # The size of the ESP needs to be large enough to hold the
     # contents of the /EFI/BOOT directory, plus file system overhead.
-    EFI_BOOT_SIZE_BYTES=$(du --bytes $RECOVERY_EFI_BOOT_DIR | awk '{ print $1 }')
+    EFI_BOOT_SIZE_BYTES=$(($(du --bytes $RECOVERY_EFI_BOOT_DIR | awk '{ print $1 }') + 100000000))
 
     # mcopy wants disk to be an integer number of 32 sectors
     BOOTX86_IMG_SECTORS=$(( ( ( $EFI_BOOT_SIZE_BYTES / 512 ) + 31 ) / 32 ))

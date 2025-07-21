@@ -1,3 +1,4 @@
+# Generate related files for modprobe 
 if [ ! -d "/lib/modules/$(uname -r)" ]; then
         ln -s /lib/modules/generic /lib/modules/$(uname -r)
 	rm -rf /dev/rtc0 && mknod /dev/rtc0 c `cat /proc/devices | grep rtc |cut -d " " -f 1` 0
@@ -6,13 +7,14 @@ dd if=/dev/null of=/lib/modules/generic/modules.order 2>/dev/null
 dd if=/dev/null of=/lib/modules/generic/modules.builtin 2>/dev/null
 depmod -a
 
+# Copy USB's BCM Config into system
+if [ -e "/dev/sdb1" ]; then
+	mount /dev/sdb1 /mnt/usb
+	cp /mnt/usb/EFI/bcm-onie / -rf 2>/dev/null
+fi
+
 # OEM Drivers
-#[ -e /lib/modules/generic/misc/inv_pca9641.ko ] && modprobe inv_pca9641
-#[ -e /lib/modules/generic/misc/inv_cpld.ko ] && modprobe inv_cpld
-#[ -e /lib/modules/generic/misc/inv_ucd90160.ko ] && modprobe inv_ucd90160
-#[ -e /lib/modules/generic/misc/inv_psu.ko ] && modprobe inv_psu
-#[ -e /lib/modules/generic/misc/inv_platform.ko ] && modprobe inv_platform
-#[ -e /lib/modules/generic/misc/inv_fpga.ko ] && modprobe inv_fpga
+[ -e /etc/init_platform_driver.sh ] && /etc/init_platform_driver.sh 
 
 # Broadcom Drivers
 [ -e /lib/modules/generic/misc/linux_ngbde.ko ] \
@@ -30,9 +32,6 @@ depmod -a
 # For BCM HA used
 mkdir -p /dev/shm
 mount -t tmpfs -o size=1216M,mode=1777,nosuid,nodev tmpfs /dev/shm
-
-# Disable BMC watchdog
-#[ -e /dev/ipmi0 ] && ipmitool mc watchdog off
 
 # Set static IP if no DHCP
 CheckIP=$(ifconfig eth0|grep "169.254.")

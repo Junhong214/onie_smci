@@ -30,8 +30,7 @@ fi
 [ ! -e /dev/linux-user-bde ]   && mknod -m 0644 /dev/linux-user-bde c 126 0
 
 # For BCM HA used
-mkdir -p /dev/shm
-mount -t tmpfs -o size=1216M,mode=1777,nosuid,nodev tmpfs /dev/shm
+ln -s /run/shm /dev/shm
 
 # Set static IP if no DHCP
 CheckIP=$(ifconfig eth0|grep "169.254.")

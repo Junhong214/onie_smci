@@ -89,3 +89,9 @@ if $?cmicx_led_fw && !$?xgssim && !$?plisim && !$led_load \
 # Display variant name
 if $?variantname \
     "echo 'variant: $variantname'"
+
+led auto off
+led stop
+led load custom_led.bin
+led auto on
+led start

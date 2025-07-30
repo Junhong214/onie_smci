@@ -6,13 +6,13 @@ run_32X400G()
 {
 echo -e "\nStarting with 32X400G(8 lanes)......\n\n"
 cp smci_32x400-th4.yml config.yml
-[ $(ps aux | grep bcm.user | wc -l) -lt 2 ] && ./bcm.user -y config.yml
+[ $(ps | grep bcm.user | wc -l) -lt 2 ] && ./bcm.user -y config.yml
 }
 
 run_default()
 {
 echo -e "\nStarting with default mode ......\n\n"
-[ $(ps aux | grep bcm.user | wc -l) -lt 2 ] && ./bcm.user -y config.yml
+[ $(ps | grep bcm.user | wc -l) -lt 2 ] && ./bcm.user -y config.yml
 }
 
 bcm_menu()

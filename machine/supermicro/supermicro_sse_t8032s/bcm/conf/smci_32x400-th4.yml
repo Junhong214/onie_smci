@@ -440,6 +440,79 @@ device:
                 RX_POLARITY_FLIP: 0x00
 ...
 ---
+bcm_device:
+    0:
+        port:
+            2:
+                dport_map_port: 1
+            1:
+                dport_map_port: 2
+            18:
+                dport_map_port: 3
+            17:
+                dport_map_port: 4
+            34:
+                dport_map_port: 5
+            35:
+                dport_map_port: 6
+            51:
+                dport_map_port: 7
+            52:
+                dport_map_port: 8
+            68:
+                dport_map_port: 9
+            69:
+                dport_map_port: 10
+            85:
+                dport_map_port: 11
+            86:
+                dport_map_port: 12
+            102:
+                dport_map_port: 13
+            103:
+                dport_map_port: 14
+            119:
+                dport_map_port: 15
+            120:
+                dport_map_port: 16
+            136:
+                dport_map_port: 17
+            137:
+                dport_map_port: 18
+            153:
+                dport_map_port: 19
+            154:
+                dport_map_port: 20
+            170:
+                dport_map_port: 21
+            171:
+                dport_map_port: 22
+            187:
+                dport_map_port: 23
+            188:
+                dport_map_port: 24
+            204:
+                dport_map_port: 25
+            205:
+                dport_map_port: 26
+            221:
+                dport_map_port: 27
+            222:
+                dport_map_port: 28
+            239:
+                dport_map_port: 29
+            238:
+                dport_map_port: 30
+            256:
+                dport_map_port: 31
+            255:
+                dport_map_port: 32
+            50:
+                dport_map_port: 33
+            152:
+                dport_map_port: 34
+...
+---
 device:
     0:
         PC_PORT_PHYS_MAP:

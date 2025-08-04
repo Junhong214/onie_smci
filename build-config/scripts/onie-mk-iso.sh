@@ -306,6 +306,8 @@ if [ "$UEFI_ENABLE" = "yes" ] ; then
     [ "$(ls -l  cp $RECOVERY_DIR/sysroot/bin/*.efi 2>/dev/null)" != "" ] && cp $RECOVERY_DIR/sysroot/bin/*.efi $RECOVERY_EFI_DIR/ -rf
     # Copy BCM config to folder /EFI
     [ -d $RECOVERY_DIR/sysroot/bcm-onie ] && cp -rf $RECOVERY_DIR/sysroot/bcm-onie $RECOVERY_EFI_DIR && rm -rf $RECOVERY_EFI_DIR/bcm-onie/bcm.user
+    # Copy init_platform_driver.sh to folder /EFI
+    [ -f $RECOVERY_DIR/sysroot/etc/init_platform_driver.sh ] && cp $RECOVERY_DIR/sysroot/etc/init_platform_driver.sh $RECOVERY_EFI_DIR/ -rf
     # ===== SuperMicro =====
 
     # For UEFI, the GRUB loader image is embedded inside a UEFI ESP

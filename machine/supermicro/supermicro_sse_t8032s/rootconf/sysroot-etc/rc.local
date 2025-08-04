@@ -11,6 +11,7 @@ depmod -a
 if [ -e "/dev/sdb1" ]; then
 	mount /dev/sdb1 /mnt/usb
 	cp /mnt/usb/EFI/bcm-onie / -rf 2>/dev/null
+	[ -e /mnt/usb/EFI/init_platform_driver.sh ] && cp /mnt/usb/EFI/init_platform_driver.sh /etc/init_platform_driver.sh
 fi
 
 # OEM Drivers

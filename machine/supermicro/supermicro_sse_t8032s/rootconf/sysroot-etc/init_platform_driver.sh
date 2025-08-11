@@ -12,7 +12,10 @@ modprobe pddf_custom_fpga_algo
 modprobe pddf_custom_xcvr_driver_module
 modprobe pddf_custom_wdt
 modprobe optoe
- 
+
+echo 2 > /sys/kernel/pddf/devices/platform/num_psus
+echo 7 > /sys/kernel/pddf/devices/platform/num_fantrays
+
 # Init Xilinx FPGA
 echo "0x18d4" > /sys/kernel/pddf/devices/fpgapci/vendor_id
 echo "0x100a" > /sys/kernel/pddf/devices/fpgapci/device_id
@@ -1867,7 +1870,7 @@ echo "add" > /sys/kernel/pddf/devices/xcvr/i2c/attr_ops
 echo "xcvr_txdisable" > /sys/kernel/pddf/devices/xcvr/i2c/attr_name
 echo "0x1000" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devaddr
 echo "fpgapci" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devtype
-echo "FPGAPCIE0"fpgapci/kernel/pddf/devices/xcvr/i2c/attr_devname
+echo "FPGAPCIE0" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devname
 echo "0x04" > /sys/kernel/pddf/devices/xcvr/i2c/attr_offset
 echo "0x05" > /sys/kernel/pddf/devices/xcvr/i2c/attr_mask
 echo "0x08" > /sys/kernel/pddf/devices/xcvr/i2c/attr_cmpval
@@ -1921,7 +1924,7 @@ echo "add" > /sys/kernel/pddf/devices/xcvr/i2c/attr_ops
 echo "xcvr_txdisable" > /sys/kernel/pddf/devices/xcvr/i2c/attr_name
 echo "0x1000" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devaddr
 echo "fpgapci" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devtype
-echo "FPGAPCIE0"fpgapci/kernel/pddf/devices/xcvr/i2c/attr_devname
+echo "FPGAPCIE0" > /sys/kernel/pddf/devices/xcvr/i2c/attr_devname
 echo "0x08" > /sys/kernel/pddf/devices/xcvr/i2c/attr_offset
 echo "0x03" > /sys/kernel/pddf/devices/xcvr/i2c/attr_mask
 echo "0x08" > /sys/kernel/pddf/devices/xcvr/i2c/attr_cmpval

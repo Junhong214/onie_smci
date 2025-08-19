@@ -1,6 +1,6 @@
-# T8032S
+# T8032
 # CPU Module: Intel Broadwell-DE
-ONIE_BUILD_MACHINE = Supermicro-SSE-T8032S
+ONIE_BUILD_MACHINE = supermicro_sse_t8032
 
 ONIE_ARCH ?= x86_64
 SWITCH_ASIC_VENDOR = bcm

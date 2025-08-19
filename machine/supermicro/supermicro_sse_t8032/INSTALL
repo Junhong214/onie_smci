@@ -8,30 +8,30 @@ Cross-Compiling ONIE
 Change directories to ``build-config`` to compile ONIE.
 
 To compile ONIE first change directories to ``build-config`` and then
-type ``"make MACHINEROOT=../machine/x86_64 MACHINE=supermicro_sse_t8032s all"``.  For example::
+type ``"make MACHINEROOT=../machine/x86_64 MACHINE=supermicro_sse_t8032 all"``.  For example::
 
   $ cd build-config
-  $ make -j4 MACHINEROOT=../machine/x86_64 MACHINE=supermicro_sse_t8032s all recovery-iso
+  $ make -j4 MACHINEROOT=../machine/x86_64 MACHINE=supermicro_sse_t8032 all recovery-iso
 
 When complete, the ONIE binaries are located in
 ``build/images``::
 
--rw-rw-r-- 1   80121856  六  26 11:58 onie-recovery-x86_64-supermicro_sse_t8032s-r0.efi64.pxe
--rw-rw-r-- 1   77463552  六  26 11:58 onie-recovery-x86_64-supermicro_sse_t8032s-r0.iso
--rw-rw-r-- 1   36753402  六  26 11:57 onie-updater-x86_64-supermicro_sse_t8032s-r0
--rw-rw-r-- 1   31813356  六  26 11:57 supermicro_sse_t8032s-r0.initrd
--rw-rw-r-- 1    4993696  六  26 10:32 supermicro_sse_t8032s-r0.vmlinuz
+-rw-rw-r-- 1   80121856  六  26 11:58 onie-recovery-x86_64-supermicro_sse_t8032-r0.efi64.pxe
+-rw-rw-r-- 1   77463552  六  26 11:58 onie-recovery-x86_64-supermicro_sse_t8032-r0.iso
+-rw-rw-r-- 1   36753402  六  26 11:57 onie-updater-x86_64-supermicro_sse_t8032-r0
+-rw-rw-r-- 1   31813356  六  26 11:57 supermicro_sse_t8032-r0.initrd
+-rw-rw-r-- 1    4993696  六  26 10:32 supermicro_sse_t8032-r0.vmlinuz
 
 
-supermicro_sse_t8032s-r0.vmlinuz -- This is the ONIE kernel image
+supermicro_sse_t8032-r0.vmlinuz -- This is the ONIE kernel image
 
-supermicro_sse_t8032s-r0.initrd  -- This is the ONIE initramfs (filesystem)
+supermicro_sse_t8032-r0.initrd  -- This is the ONIE initramfs (filesystem)
 
-onie-updater-x86_64-supermicro_sse_t8032s-r0 -- This is the ONIE self-update
+onie-updater-x86_64-supermicro_sse_t8032-r0 -- This is the ONIE self-update
 image.  This image is a self-extracting archive used for installing
 ONIE.
 
-onie-recovery-x86_64-supermicro_sse_t8032s-r0.iso -- This is a recovery ISO image
+onie-recovery-x86_64-supermicro_sse_t8032-r0.iso -- This is a recovery ISO image
 that can be install as a CDROM image.
 
 Installing ONIE on a Blank Machine

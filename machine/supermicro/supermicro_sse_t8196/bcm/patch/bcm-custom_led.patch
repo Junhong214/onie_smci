@@ -1,0 +1,177 @@
+diff --git a/tools/led/cmicx/custom_led.c b/tools/led/cmicx/custom_led.c
+index 36bb2e654..7311d9dd8 100644
+--- a/tools/led/cmicx/custom_led.c
++++ b/tools/led/cmicx/custom_led.c
+@@ -96,6 +96,7 @@
+ 
+ #include <shared/cmicfw/cmicx_led_public.h>
+ 
++#if 0
+ /*****************************************
+  *  Customer defintion.
+  *****************************************/
+@@ -213,3 +214,164 @@ customer_led_handler(soc_led_custom_handler_ctrl_t *ctrl, uint32 cnt)
+ 
+     return;
+ }
++#else
++/*****************************************
++ *  Customer defintion.
++ *****************************************/
++
++/*! The time window of activity LED displaying on. */
++#define ACT_TICKS        2
++
++
++/*! Customer defined software flag. */
++#define LED_SW_LINK_UP   0x1
++
++
++#define FRONT_PORT_MAX 98
++
++#define SMCI_LED_LINK_UP 0x2
++#define SMCI_LED_ACT     0x8
++
++
++
++uint16 phy_port[] = {0,   57,  89,  49,  81,  41,  73,  33,  65,  97,   9, 105,   1, 113,  25, 121,  17, //OSFP port1~port16
++                         373, 369, 357, 353, 341, 337, 325, 321, 309, 305, 293, 289, 277, 273, 261, 257, //QSFP port64~prot49
++                         245, 241, 229, 225, 213, 209, 197, 193, 181, 177, 165, 161, 149, 145, 133, 129, //QSFP port48~port33
++                         137, 141, 153, 157, 169, 173, 185, 189, 201, 205, 217, 221, 233, 237, 249, 253, //QSFP port65~port80
++                         265, 269, 281, 285, 297, 301, 313, 317, 329, 333, 345, 349, 361, 365, 377, 381, //QSFP port81~port96
++                         385, 489, 393, 481, 401, 505, 409, 497, 473, 441, 465, 433, 457, 425, 449, 417, //OSFP port17~port32
++                         514, 513 }; //SFP+ port98 and port97
++
++void
++customer_led_handler(soc_led_custom_handler_ctrl_t *ctrl, uint32 cnt)
++{
++    uint16 front_port, physical_port;
++    uint16 led_uc_port;
++    uint8 led_control_data0, led_control_data1, led_control_data2, led_control_data3, led_control_data4, led_control_data5, led_control_data6, led_control_data7;
++    uint16 accu_val0=0, accu_val1=0 , accu_val2=0, accu_val3=0, accu_val4=0, accu_val5=0 , accu_val6=0, accu_val7=0;
++    uint16 led_tx_rx0=0, led_tx_rx1=0 , led_tx_rx2=0, led_tx_rx3=0, led_tx_rx4=0, led_tx_rx5=0 , led_tx_rx6=0, led_tx_rx7=0;
++    uint16 pattern = 0;
++    uint16 intf;
++    uint8 idx;
++
++    /* Process all fornt ports. */
++    for(front_port = 1; front_port < (FRONT_PORT_MAX+1); front_port++) {
++        pattern = 0;
++        physical_port = phy_port[front_port];
++        led_uc_port = (physical_port - 1);
++
++
++        if((front_port == 97) || (front_port ==98))
++        {
++            accu_val0 = LED_HW_RAM_READ16(ctrl->accu_ram_base, led_uc_port );
++            led_tx_rx0 = accu_val0 & (LED_HW_RX | LED_HW_TX);
++            led_control_data0 = ctrl->led_control_data[(physical_port - 1)];
++
++            if(led_control_data0 & LED_SW_LINK_UP)
++                pattern |= SMCI_LED_LINK_UP;
++
++            if((led_control_data0 & LED_SW_LINK_UP) && led_tx_rx0)
++                pattern |= SMCI_LED_ACT;
++        }
++        else if((front_port > 16) && (front_port < 81))
++        {
++            accu_val0 = LED_HW_RAM_READ16(ctrl->accu_ram_base, led_uc_port );
++            accu_val1 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 1));
++            accu_val2 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 2));
++            accu_val3 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 3));
++
++            led_tx_rx0 = accu_val0 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx1 = accu_val1 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx2 = accu_val2 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx3 = accu_val3 & (LED_HW_RX | LED_HW_TX);
++
++            led_control_data0 = ctrl->led_control_data[(physical_port - 1)];
++            led_control_data1 = ctrl->led_control_data[(physical_port - 1 + 1)];
++            led_control_data2 = ctrl->led_control_data[(physical_port - 1 + 2)];
++            led_control_data3 = ctrl->led_control_data[(physical_port - 1 + 3)];
++
++
++            if ((led_control_data0 | led_control_data1 | led_control_data2 | led_control_data3) & LED_SW_LINK_UP)
++                pattern |= SMCI_LED_LINK_UP;
++
++            if (((led_control_data0 | led_control_data1 | led_control_data2 | led_control_data3) & LED_SW_LINK_UP) 
++                && (led_tx_rx0 | led_tx_rx1 | led_tx_rx2 | led_tx_rx3))
++                pattern |= SMCI_LED_ACT;
++        }
++        else
++        {
++            accu_val0 = LED_HW_RAM_READ16(ctrl->accu_ram_base, led_uc_port );
++            accu_val1 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 1));
++            accu_val2 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 2));
++            accu_val3 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 3));
++            accu_val4 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 4));
++            accu_val5 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 5));
++            accu_val6 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 6));
++            accu_val7 = LED_HW_RAM_READ16(ctrl->accu_ram_base, (led_uc_port + 7));
++
++            led_tx_rx0 = accu_val0 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx1 = accu_val1 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx2 = accu_val2 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx3 = accu_val3 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx4 = accu_val4 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx5 = accu_val5 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx6 = accu_val6 & (LED_HW_RX | LED_HW_TX);
++            led_tx_rx7 = accu_val7 & (LED_HW_RX | LED_HW_TX);
++
++            led_control_data0 = ctrl->led_control_data[(physical_port - 1)];
++            led_control_data1 = ctrl->led_control_data[(physical_port - 1 + 1)];
++            led_control_data2 = ctrl->led_control_data[(physical_port - 1 + 2)];
++            led_control_data3 = ctrl->led_control_data[(physical_port - 1 + 3)];
++            led_control_data4 = ctrl->led_control_data[(physical_port - 1 + 4)];
++            led_control_data5 = ctrl->led_control_data[(physical_port - 1 + 5)];
++            led_control_data6 = ctrl->led_control_data[(physical_port - 1 + 6)];
++            led_control_data7 = ctrl->led_control_data[(physical_port - 1 + 7)];
++
++
++            if ((led_control_data0 | led_control_data1 | led_control_data2 | led_control_data3 | led_control_data4 
++                | led_control_data5 | led_control_data6 | led_control_data7) & LED_SW_LINK_UP)
++                pattern |= SMCI_LED_LINK_UP;
++
++            if (((led_control_data0 | led_control_data1 | led_control_data2 | led_control_data3 | led_control_data4 
++                | led_control_data5 | led_control_data6 | led_control_data7) & LED_SW_LINK_UP) 
++                && (led_tx_rx0 | led_tx_rx1 | led_tx_rx2 | led_tx_rx3 | led_tx_rx4 | led_tx_rx5 | led_tx_rx6 | led_tx_rx7))
++                pattern |= SMCI_LED_ACT;
++
++        }
++
++        LED_HW_RAM_WRITE16(ctrl->pat_ram_base, (front_port -1), pattern);
++
++    }
++
++
++    /* Configure LED HW interfaces based on board configuration */
++    for (idx = 0; idx < LED_HW_INTF_MAX_NUM; idx++) {
++        soc_led_intf_ctrl_t *lic = &ctrl->intf_ctrl[idx];
++        switch (idx) {
++        case 0:
++            lic->valid = 1;
++            lic->start_row = 0;
++            lic->end_row = 15;
++            lic->pat_width = 4;
++            break;
++        case 1:
++            lic->valid = 1;
++            lic->start_row = 16;
++            lic->end_row = 79;
++            lic->pat_width = 4;
++            break;
++        case 2:
++            lic->valid = 1;
++            lic->start_row = 80;
++            lic->end_row = 97;
++            lic->pat_width = 4;
++            break;
++        default:
++            lic->valid = 0;
++            break;
++        }
++    }
++
++    return;
++}
++#endif

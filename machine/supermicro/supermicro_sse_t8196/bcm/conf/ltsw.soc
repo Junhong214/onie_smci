@@ -1,0 +1,97 @@
+# $Id:$
+# $Copyright: (c) 2024 Broadcom.
+# Broadcom Proprietary and Confidential. All rights reserved.$
+#
+# File: ltsw.soc
+#
+# Initialization RC (run commands) file
+#
+#       These are default commands that are read and executed by default
+#       when BCM boots up.
+
+if !$?unit "echo rc: no current unit; exit"
+
+echo "rc: unit $unit device $devname"
+
+#
+# Unregister LED callback from linkscan
+#
+if $?cmicx_led_fw && !$?xgssim && !$?plisim \
+    "led auto off"
+
+#
+# Shutdown threads if system is already running
+#
+l2 age off
+
+#
+# Shutdown linkscan thread if system is already running
+#
+linkscan off
+
+#
+# Init device
+#
+init soc;
+
+#
+# Disable the counter thread to improve the boot performance.
+#
+if $?plisim  "counter off"
+
+# Change core voltage to 0.78V for A0 board
+if $?BCM56880_A0 || $?BCM56881_A0 || $?BCM56883_A0 && !$?xgssim && !$?plisim \
+    "dsh -c 'bb voltage Core 0.78'"
+
+#
+# Init CLI and BCM API
+#
+
+init bcm;
+echo "rc: Unit $unit BCM driver initialized"
+
+#
+# Start linkscan task and set port modes
+#
+
+# Don't enable link scan before FFB Apply.
+if !$?fast_reboot \
+    "linkscan 250000"
+
+port ge,xe,ce,cd,d3c,mdc linkscan=sw autoneg=off fullduplex=true txpause=true rxpause=true;
+port hg linkscan=sw fullduplex=true txpause=false rxpause=false;
+
+echo "rc: Port modes initialized"
+
+#
+# No spanning tree is running, so put ports all in the forwarding state
+#
+stg stp 1 all forward
+
+# Resynchronize the saved values kept by the 'show counter' command.
+if !$?xgssim \
+    "counter sync"
+
+if $?plisim   "counter on"
+
+# For CMICx devices, default LED firmware is custom_led.bin.
+if !$?cmicx_led_fw "local cmicx_led_fw cmicfw/custom_led.bin"
+
+# Verify if LED firmware loaded or not
+if !$?xgssim && !$?plisim \
+   'led load $cmicx_led_fw; local led_load $?' \
+else \
+   'local led_load -1'
+
+if $?cmicx_led_fw && !$?xgssim && !$?plisim && !$led_load \
+    "led auto on; led start"
+
+# Display variant name
+if $?variantname \
+    "echo 'variant: $variantname'"
+
+led auto off
+led stop
+led load custom_led.bin
+led auto on
+led start

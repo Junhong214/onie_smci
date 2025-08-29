@@ -1,0 +1,43 @@
+# Generate related files for modprobe 
+if [ ! -d "/lib/modules/$(uname -r)" ]; then
+        ln -s /lib/modules/generic /lib/modules/$(uname -r)
+	rm -rf /dev/rtc0 && mknod /dev/rtc0 c `cat /proc/devices | grep rtc |cut -d " " -f 1` 0
+fi
+dd if=/dev/null of=/lib/modules/generic/modules.order 2>/dev/null
+dd if=/dev/null of=/lib/modules/generic/modules.builtin 2>/dev/null
+depmod -a
+
+# Copy USB's BCM Config into system
+if [ -e "/dev/sdb1" ]; then
+	mount /dev/sdb1 /mnt/usb
+	cp /mnt/usb/EFI/bcm-onie / -rf 2>/dev/null
+	[ -e /mnt/usb/EFI/init_platform_driver.sh ] && cp /mnt/usb/EFI/init_platform_driver.sh /etc/init_platform_driver.sh
+fi
+
+# OEM Drivers
+#[ -e /etc/init_platform_driver.sh ] && /etc/init_platform_driver.sh 
+
+# Broadcom Drivers
+[ -e /lib/modules/generic/misc/linux_ngbde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngbde.ko
+[ -e /lib/modules/generic/misc/linux-kernel-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-kernel-bde.ko dmasize=32M
+[ -e /lib/modules/generic/misc/linux-user-bde.ko ] \
+	&& insmod /lib/modules/generic/misc/linux-user-bde.ko
+[ -e /lib/modules/generic/misc/linux_ngknet.ko ] \
+	&& insmod /lib/modules/generic/misc/linux_ngknet.ko
+
+[ ! -e /dev/linux-kernel-bde ] && mknod -m 0664 /dev/linux-kernel-bde c 127 0
+[ ! -e /dev/linux-user-bde ]   && mknod -m 0644 /dev/linux-user-bde c 126 0
+
+# For BCM HA used
+ln -s /run/shm /dev/shm
+
+# Set static IP if no DHCP
+CheckIP=$(ifconfig eth0|grep "169.254.")
+if [ "$CheckIP" != "" ]; then
+	ifconfig eth0 10.183.1.29 netmask 255.255.255.0
+	route add default gw 10.183.1.254
+fi
+
+exit 0

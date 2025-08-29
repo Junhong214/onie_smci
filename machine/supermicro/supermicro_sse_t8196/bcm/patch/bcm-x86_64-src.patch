@@ -1,0 +1,48 @@
+diff --git a/src/appl/cint/cint_config.h b/src/appl/cint/cint_config.h
+index 2ace744..2ed5226 100644
+--- a/src/appl/cint/cint_config.h
++++ b/src/appl/cint/cint_config.h
+@@ -114,7 +114,8 @@
+  * Currently requires CINT_READLINE() macro portability. 
+  */
+ #ifndef CINT_CONFIG_INCLUDE_PARSER_READLINE
+-#define CINT_CONFIG_INCLUDE_PARSER_READLINE 1
++//#define CINT_CONFIG_INCLUDE_PARSER_READLINE 1
++#define CINT_CONFIG_INCLUDE_PARSER_READLINE 0
+ #endif
+ 
+ /*
+@@ -122,7 +123,8 @@
+  * Currently requires CINT_ADD_HISTORY() macro portability. 
+  */
+ #ifndef CINT_CONFIG_INCLUDE_PARSER_ADD_HISTORY
+-#define CINT_CONFIG_INCLUDE_PARSER_ADD_HISTORY 1
++//#define CINT_CONFIG_INCLUDE_PARSER_ADD_HISTORY 1
++#define CINT_CONFIG_INCLUDE_PARSER_ADD_HISTORY 0
+ #endif
+ 
+ /*
+diff --git a/src/sal/appl/unix/console.c b/src/sal/appl/unix/console.c
+index 32bd282..1ee8f26 100755
+--- a/src/sal/appl/unix/console.c
++++ b/src/sal/appl/unix/console.c
+@@ -117,7 +117,8 @@ sal_console_info_get(sal_console_info_t *info)
+ int
+ sal_console_write(const void *buf, int count)
+ {
+-    return write(0, buf, count);
++    //return write(0, buf, count);
++    return fwrite(buf, count, 1, stdout);
+ }
+ 
+ /*
+@@ -133,7 +134,8 @@ sal_console_write(const void *buf, int count)
+ int
+ sal_console_read(void *buf, int count)
+ {
+-    return read(0, buf, count);
++    //return read(0, buf, count);
++    return fread(buf, count, 1, stdin);
+ }
+ 
+ /*

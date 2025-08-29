@@ -1,0 +1,62 @@
+diff --git a/src/appl/diag/ltsw/ledproc.c b/src/appl/diag/ltsw/ledproc.c
+index c1cf3c18..d2d17016 100644
+--- a/src/appl/diag/ltsw/ledproc.c
++++ b/src/appl/diag/ltsw/ledproc.c
+@@ -294,6 +294,15 @@ ledproc_ltsw_load_args(int unit, int led_uc, args_t *args)
+     return ledproc_ltsw_load(unit, led_uc, program, bytes);
+ }
+ 
++#if 1
++#include <bcm_int/ltsw/portctrl.h>
++
++#define LED_TYPE_8LANE          (1)
++#define LED_TYPE_4LANE          (2)
++#define LED_TYPE_2LANE          (3)
++#define LED_TYPE_1LANE          (4)
++#endif
++
+ /*!
+  * \brief Call back function template for customer reference.
+  *
+@@ -330,6 +339,41 @@ ledproc_ltsw_linkscan_cb(int unit, soc_port_t port, bcm_port_info_t *info)
+      */
+     led_control_data = link_status;
+ 
++#if 1
++    uint32 lanes;
++    int speed;
++    bcm_port_resource_t resource;
++
++	bcmint_ltsw_portctrl_num_lane_get(unit, port, &lanes);
++    bcm_port_resource_speed_get(unit, port, &resource);
++    speed = resource.speed;
++    switch (lanes)
++    {
++        case 8:
++            led_control_data |= (LED_TYPE_8LANE << 1);
++            if(speed < 400000)
++                led_control_data |= (1 << 4);
++            break;
++        case 4:
++            led_control_data |= (LED_TYPE_4LANE << 1);
++            if(speed < 200000)
++                led_control_data |= (1 << 4);
++            break;
++        case 2:
++            led_control_data |= (LED_TYPE_2LANE << 1);
++            if(speed < 100000)
++                led_control_data |= (1 << 4);
++            break;
++        case 1:
++            led_control_data |= (LED_TYPE_1LANE << 1);
++            if(speed < 50000)
++                led_control_data |= (1 << 4);
++            break;
++       }
++       //printf("IECDEBUG: port = %d, lane = %d, speed = %d, led_control_data = 0x%x\n", port, lanes
++#endif
++
++
+     rv = bcm_switch_led_control_data_write(unit, led_uc, led_uc_port * sizeof(led_control_data),
+                                            &led_control_data, sizeof(led_control_data));
+     if (BCM_FAILURE(rv)) {

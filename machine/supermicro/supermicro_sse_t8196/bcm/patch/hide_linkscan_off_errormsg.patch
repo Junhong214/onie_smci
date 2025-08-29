@@ -1,0 +1,22 @@
+diff --git a/src/bcm/ltsw/link.c b/src/bcm/ltsw/link.c
+index de1962b..a9edc78 100644
+--- a/src/bcm/ltsw/link.c
++++ b/src/bcm/ltsw/link.c
+@@ -187,10 +187,17 @@ lt_link_state_parser(int unit, const char *lt_name, uint32_t entry_hdl,
+ 
+     rv = bcmlt_entry_field_get(eh, LINK_STATEs, &fval);
+     if (SHR_FAILURE(rv)) {
++#if 1
++		if(rv != SHR_E_NOT_FOUND)
++		{
++#endif
+         LOG_WARN(BSL_LOG_MODULE,
+                  (BSL_META_U(unit,
+                              "Failed to parse %s.%s (%d).\n"),
+                   lt_name, LINK_STATEs, rv));
++#if 1
++		}
++#endif
+         return;
+     }
+     lsn->link = fval;

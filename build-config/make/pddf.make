@@ -26,6 +26,7 @@ PDDF_STAMP		= $(PDDF_DOWNLOAD_STAMP) \
 			  $(PDDF_BUILD_STAMP) \
 			  $(PDDF_INSTALL_STAMP)
 
+KERNELDIR               = $(MBUILDDIR)/kernel
 #PDDF_PROGRAMS = pddf
 
 PHONY += pddf pddf-source pddf-build \
@@ -103,6 +104,7 @@ $(PDDF_INSTALL_STAMP): $(SYSROOT_INIT_STAMP) $(PDDF_BUILD_STAMP)
 	$(Q) echo "==== *****# Installing PDDF DRIVER files *******# ==="
 	$(Q) mkdir -p $(SYSROOTDIR)/lib/modules/generic/misc
 	$(Q) find $(PDDF_DIR) -name *.ko | xargs cp -f -t $(SYSROOTDIR)/lib/modules/generic/misc;
+	$(Q) find $(KERNELDIR) -name *.ko | xargs cp -f -t $(SYSROOTDIR)/lib/modules/generic/misc;
 	$(Q) touch $@
 
 USERSPACE_CLEAN += pddf-clean

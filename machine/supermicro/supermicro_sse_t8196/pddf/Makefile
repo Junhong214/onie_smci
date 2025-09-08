@@ -41,7 +41,7 @@ pddf_xcvr_driver_module-objs := \
     i2c/modules/xcvr/driver/pddf_xcvr_api.o
 
 #customer driver
-#obj-m += customer/modules/efuse.o \
+obj-m += customer/modules/efuse.o \
          customer/modules/cpld1.o
 
 

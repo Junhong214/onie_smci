@@ -1,7 +1,7 @@
 PWD         := $(shell pwd)
 KERNEL_DIR   = ../../kernel/linux/
 
-obj-m += optoe.o
+obj-m += optoe.o tps25990.o
 
 obj-m += i2c/modules/client/pddf_client_module.o \
          i2c/modules/cpld/driver/pddf_cpld_driver.o \

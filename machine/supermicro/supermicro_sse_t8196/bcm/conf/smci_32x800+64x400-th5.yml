@@ -1300,8 +1300,8 @@ device:
             CTR_EGR_EFLEX_OPERMODE_PIPEUNIQUE: 1
             CTR_EGR_EFLEX_OPERMODE_PIPE_INSTANCE_UNIQUE: 1
 
-        TM_SCHEDULER_CONFIG:
-            DYNAMIC_VOQ: 1
+            #        TM_SCHEDULER_CONFIG:
+            #            DYNAMIC_VOQ: 1
         # IFP mode
         FP_CONFIG:
             FP_ING_OPERMODE: GLOBAL_PIPE_AWARE
@@ -1310,34 +1310,34 @@ device:
             AUTOLOAD_BOARD_SETTINGS: 0
 ...
 
-#Lossless buffer configs
----
-device:
-    0:
-        TM_THD_CONFIG:
-            SKIP_BUFFER_RESERVATION: 0
-            THRESHOLD_MODE: LOSSY
+##Lossless buffer configs
+#---
+#device:
+#    0:
+#        TM_THD_CONFIG:
+#            SKIP_BUFFER_RESERVATION: 0
+#            THRESHOLD_MODE: LOSSY
 
-        TM_SCHEDULER_CONFIG:
-            NUM_MC_Q: NUM_MC_Q_4
+#        TM_SCHEDULER_CONFIG:
+#            NUM_MC_Q: NUM_MC_Q_4
+#
+#        TM_ING_PORT_PRI_GRP:
+#            ?
+#                PORT_ID: [[1,20], [22,42], [44,64], [66,86], [88,108], [110,130], [132,152], [154,174], [176,196], [198,218], [220,240], [242,262], [264,284], [286,306], [308,328], [330,350]]
+#                TM_PRI_GRP_ID: [[3,4]]
+#            :
+#                LOSSLESS: 0
+#...
 
-        TM_ING_PORT_PRI_GRP:
-            ?
-                PORT_ID: [[1,20], [22,42], [44,64], [66,86], [88,108], [110,130], [132,152], [154,174], [176,196], [198,218], [220,240], [242,262], [264,284], [286,306], [308,328], [330,350]]
-                TM_PRI_GRP_ID: [[3,4]]
-            :
-                LOSSLESS: 0
-...
-
----
-device:
-    0:
-        # Q-Group reservations
-        TM_THD_Q_GRP:
-            ?
-                PORT_ID: [[1,20], [22,42], [44,64], [66,86], [88,108], [110,130], [132,152], [154,174], [176,196], [198,218], [220,240], [242,262], [264,284], [286,306], [308,328], [330,350]]
-            :
-                UC_Q_GRP_MIN_GUARANTEE_CELLS: 14
-                MC_Q_GRP_MIN_GUARANTEE_CELLS: 14
-...
+#---
+#device:
+#    0:
+#        # Q-Group reservations
+#        TM_THD_Q_GRP:
+#            ?
+#                PORT_ID: [[1,20], [22,42], [44,64], [66,86], [88,108], [110,130], [132,152], [154,174], [176,196], [198,218], [220,240], [242,262], [264,284], [286,306], [308,328], [330,350]]
+#            :
+#                UC_Q_GRP_MIN_GUARANTEE_CELLS: 14
+#                MC_Q_GRP_MIN_GUARANTEE_CELLS: 14
+#...
 
